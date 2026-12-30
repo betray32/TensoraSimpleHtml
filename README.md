@@ -34,3 +34,7 @@ The [reference](docs/REFERENCE.md) covers data sources, the project layout and p
 Tensora belongs to a family of tools for musicians, together with [Pulsora](https://github.com/betray32/pulsora) for practice and [Fretlog](https://github.com/betray32/fretlog-web) for guitar setups.
 
 Tensora is not affiliated with Ernie Ball, D'Addario or Elixir. Catalog data comes from public sources and may contain errors.
+
+## License
+
+Released under the [MIT License](LICENSE).
