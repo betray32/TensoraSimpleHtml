@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Tensora tests</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="dark"/>
+  <style>
+    body{margin:0;padding:24px 16px;background:#0e1215;color:#eef2f4;font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+    main{max-width:820px;margin:auto}
+    h1{font-size:22px;margin:0 0 4px}
+    p{color:#8a949c;margin:0 0 20px}
+    ul{list-style:none;padding:0;margin:0}
+    li{padding:10px 12px;border-bottom:1px solid #262e36}
+    .ok b{color:#5fd1c2}.ko b{color:#ef8a6f}
+    small{display:block;color:#f6b6a3;font-family:Consolas,monospace}
+    #summary{margin-top:18px;font-weight:700}
+    a{color:#5fd1c2}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Tensora · tests</h1>
+  <p>Runs the same checks as <code>node tests/run.cjs</code>, in this browser. <a href="index.html">Back to the app</a></p>
+  <ul id="results"></ul>
+  <div id="summary"></div>
+</main>
+<script src="js/catalog-data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/core.js"></script>
+<script src="tests/tests.js"></script>
+<script>
+  (function () {
+    var results = TensoraTests.run(TensoraCore, TENSORA_DATA, TENSORA_I18N);
+    var list = document.getElementById('results'), failed = 0;
+    results.forEach(function (r) {
+      var li = document.createElement('li');
+      li.className = r.ok ? 'ok' : 'ko';
+      var b = document.createElement('b'); b.textContent = r.ok ? 'PASS ' : 'FAIL ';
+      li.appendChild(b); li.appendChild(document.createTextNode(r.name));
+      if (!r.ok) { failed++; var s = document.createElement('small'); s.textContent = r.error; li.appendChild(s); }
+      list.appendChild(li);
+    });
+    var sum = document.getElementById('summary');
+    sum.textContent = (results.length - failed) + '/' + results.length + ' passed';
+    sum.style.color = failed ? '#ef8a6f' : '#5fd1c2';
+    document.title = (failed ? '✗ ' : '✓ ') + document.title;
+  }());
+</script>
+</body>
+</html>

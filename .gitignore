@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+# Saved copies of manufacturer web pages: third-party copyrighted content, keep local only
+catalog/sources/

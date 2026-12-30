@@ -1,0 +1,101 @@
+# Tensora reference
+
+Detailed behaviour and maintenance notes. For the overview, see the [README](../README.md).
+
+**Tensora** by **Vespernode** (Musical Engineering Tools) calculates and compares the tension of electric
+guitar strings. This is the pure static version: plain HTML, CSS and JavaScript, with no server, no build step
+and no dependencies. Open `index.html` directly in a browser, or publish the folder on GitHub Pages.
+
+> Tensora is not affiliated with, sponsored or endorsed by Ernie Ball, D'Addario or Elixir. Brand names belong
+> to their owners and are used only to identify products. Catalog data comes from the linked public sources and
+> may contain errors.
+
+The interface is in **English** by default, with **Spanish** and **Portuguese** available from the flag selector.
+
+## Features
+
+- 6, 7 or 8 strings, always starting from a verified manufacturer set; the brand selector only lists brands that
+  make that string count, and the set selector only shows sets of that brand and count.
+- Opens on **Ernie Ball Super Slinky 9–42** (P02223) in E standard at 25.5", shown with its pink pack marker.
+  Pack colours appear only where a colour has a stated source.
+- Common tunings applied to all strings at once (standard and lowered standards, Drop, DADGAD, open tunings…).
+- **Scale length**: one dropdown with the common single scales (24, 24.75, 25, 25.5, 26.5, 27 in) and the common
+  **multiscale** (fanned-fret) layouts (25.5–26.5, 25.5–27, 25.5–27.5, 26.5–28 in). A fanned layout spreads the scale
+  linearly from treble to bass and is kept when you load another set, change the string count or build a 7/8-string
+  set; any other layout can be entered under the string table, and every string's scale can still be edited.
+- Per-string note, gauge, plain/wound construction and, in advanced editing, the source set of each string and
+  an optional measured linear density (g/m).
+- Tension per string, total and average in **lb** or **kgf**, with an adjustable A4 reference.
+- Ordinary gauges .007–.080 in; extreme gauges .005–.200 in only after enabling them.
+- **7 and 8 strings from a 6-string set**: use any 6-string set for strings 1–6 and take each extra string as a
+  single string from another set (e.g. a D'Addario 08–38 plus the .048 of an 11–48 set as the 7th). Its
+  manufacturer reference travels with it and is rescaled to the new note. Native 7/8-string sets still work.
+- **Mixer**: first strings from one set and the rest from another, with a configurable split point.
+- 08–48 recipe in Eb standard: the first three strings of an 08 set (P02225) and the last three of an 11 set
+  (P02220) give .008 .011 .014 .028 .038 .048 (a user recipe, not an official set).
+- Save up to 6 named setups, compare them with the current one (per-string tension, change and totals), and
+  **load** any of them back into the editor. Saved setups are kept in this browser's `localStorage`.
+- **Export** the visible setup as JSON (`tensora-setup-v3`) and **import** it again later.
+
+## How tension is calculated
+
+`T = μ (2 L f)²`, in SI units, converted to pounds-force. The frequency comes from the note and octave using
+equal temperament and the chosen A4 reference.
+
+1. If a measured linear density is entered, it is used directly.
+2. If the manufacturer publishes a reference tension with a known note and scale, it is scaled with the square
+   of the length and of the frequency.
+3. Otherwise Tensora estimates: solid steel (7850 kg/m³) for plain strings and 80 % of a steel cylinder's
+   cross-section for wound strings. **This is an approximation, not a manufacturer specification**, and such
+   results are labelled as estimates.
+
+## Project layout
+
+The catalog was last updated on 2026-11-10:
+56 Ernie Ball sets use references derived from published unit weights for every string, and 16 more
+use them for the strings that have a published weight (the rest of those strings are estimated).
+49 of the 50 D'Addario sets use the tension tables from their product pages at 25.5 inches; the
+multiscale set NYXL09564SB stays estimated. 26 Elixir sets use the manufacturer's tables (27 inches
+for 7/8-string sets and, by inference from its plain strings, for the baritone set). Other cases
+still use estimates, including the pending Elixir 12-string set. The earlier audit snapshot is in
+[the tension audit](../data/tension-audit-2026-11-10.md).
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The page. |
+| `css/style.css` | Dark Vespernode theme, system fonts only (works offline). |
+| `js/core.js` | Catalog, physics and workbench. No DOM access: runs in browsers, Node or a mobile wrapper. |
+| `js/app.js` | Page controller: rendering, events, i18n, `localStorage`, import/export. |
+| `js/i18n.js` | UI text in English, Spanish and Portuguese (identical keys). |
+| `data/*.json` | Catalog sources: string sets, tunings, pack colours. |
+| `js/catalog-data.js` | The same catalog embedded as a script, generated by `tools/embed-data.mjs`. |
+| `tests/`, `tests.html` | Checks for the physics, the 08–48 recipe, the default total and the translations. |
+
+The catalog is embedded as a script because browsers block `fetch()` of local JSON files on `file://` URLs.
+After editing anything in `data/`, regenerate it:
+
+```bash
+node tools/embed-data.mjs
+```
+
+## Tests
+
+Open `tests.html` in a browser, or with Node 18+:
+
+```bash
+node tests/run.cjs
+```
+
+They check, among others, that the 08–48 recipe gives exactly .008 .011 .014 .028 .038 .048 in Eb standard,
+that Super Slinky 9–42 in E standard at 25.5" totals about 86.2 lb using published weights,
+that reference scaling and fallback estimates behave correctly, and that every language has the same keys.
+
+## Publishing on GitHub Pages
+
+In the repository settings, open **Pages**, choose **Deploy from a branch**, branch `master` (or `main`) and
+folder `/ (root)`. All paths are relative, so the page also works under `https://<user>.github.io/<repo>/`.
+
+## Towards a mobile app
+
+`js/core.js` has no DOM or browser dependencies and every asset is local, so the folder can be wrapped as a PWA
+(add a manifest and a service worker) or packaged with Capacitor by pointing its `webDir` at this folder.
